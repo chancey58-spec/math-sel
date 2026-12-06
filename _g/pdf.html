@@ -12,25 +12,74 @@ h1{font-size:20px;margin:0 0 8px;word-break:break-all}p{margin:0 0 16px;color:#5
 <a class="bt" id="op" hidden>打開檔案</a><button class="bt o" id="sh" type="button" hidden>存到手機／分享</button>
 <button class="bt o" id="back" type="button" onclick="if(history.length>1)history.back();else window.close()">返回</button></div></div>
 <script>
-(async function(){
-  var h=decodeURIComponent(location.hash.slice(1)).split('|'),id=h[0],name=h[1]||'檔案.pdf',T=h[2]==='t',LS=T?'mathSelGateKeyT':'mathSelGateKey',HOME=T?'../teacher/index.html':'../index.html';
-  var n=document.getElementById('n'),s=document.getElementById('s'),op=document.getElementById('op'),sh=document.getElementById('sh');
-  n.textContent=name;document.title=name;
-  var k=null;try{k=localStorage.getItem(LS)}catch(e){}
-  if(!/^[0-9a-f]{24}$/.test(id)){s.textContent='找不到這個檔案。';return}
-  if(!k){s.innerHTML='需要先輸入通關密碼。<br>請回<a href="'+HOME+'">研習網站首頁</a>輸入後再下載。';return}
-  try{
-    var raw=Uint8Array.from(atob(k),function(c){return c.charCodeAt(0)});
-    var key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-    var r=await fetch('../_d/'+id+'.bin');if(!r.ok)throw 0;
-    var u=new Uint8Array(await r.arrayBuffer());
-    var buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12));
-    var blob=new Blob([buf],{type:'application/pdf'}),url=URL.createObjectURL(blob);
-    op.href=url;op.hidden=false;
-    var file=null;try{file=new File([blob],name,{type:'application/pdf'})}catch(e){}
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){sh.hidden=false;sh.onclick=function(){navigator.share({files:[file],title:name}).catch(function(){})}}
-    else{sh.hidden=false;sh.textContent='下載到裝置';sh.onclick=function(){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}}
-    s.textContent='檔案已準備好，按「打開檔案」就能閱讀或列印。';
-  }catch(e){s.textContent='檔案打不開。可能是通關密碼已更換，請回研習網站首頁重新輸入。';try{localStorage.removeItem(LS)}catch(x){}}
+(async function() {
+ var h = decodeURIComponent(location.hash.slice(1)).split("|"), id = h[0], name = h[1] || "檔案.pdf", T = h[2] === "t", LS = T ? "mathSelGateKeyT" : "mathSelGateKey", HOME = T ? "../teacher/index.html" : "../index.html";
+ var n = document.getElementById("n"), s = document.getElementById("s"), op = document.getElementById("op"), sh = document.getElementById("sh");
+ n.textContent = name;
+ document.title = name;
+ var k = null;
+ try {
+  k = localStorage.getItem(LS);
+ } catch (e) {}
+ if (!/^[0-9a-f]{24}$/.test(id)) {
+  s.textContent = "找不到這個檔案。";
+  return;
+ }
+ if (!k) {
+  s.innerHTML = '需要先輸入通關密碼。<br>請回<a href="' + HOME + '">研習網站首頁</a>輸入後再下載。';
+  return;
+ }
+ try {
+  var raw = Uint8Array.from(atob(k), function(c) {
+   return c.charCodeAt(0);
+  });
+  var key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, [ "decrypt" ]);
+  var r = await fetch("../_d/" + id + ".bin");
+  if (!r.ok) throw 0;
+  var u = new Uint8Array(await r.arrayBuffer());
+  var buf = await crypto.subtle.decrypt({
+   name: "AES-GCM",
+   iv: u.slice(0, 12)
+  }, key, u.slice(12));
+  var blob = new Blob([ buf ], {
+   type: "application/pdf"
+  }), url = URL.createObjectURL(blob);
+  op.href = url;
+  op.hidden = false;
+  var file = null;
+  try {
+   file = new File([ blob ], name, {
+    type: "application/pdf"
+   });
+  } catch (e) {}
+  if (file && navigator.canShare && navigator.canShare({
+   files: [ file ]
+  })) {
+   sh.hidden = false;
+   sh.onclick = function() {
+    navigator.share({
+     files: [ file ],
+     title: name
+    }).catch(function() {});
+   };
+  } else {
+   sh.hidden = false;
+   sh.textContent = "下載到裝置";
+   sh.onclick = function() {
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+   };
+  }
+  s.textContent = "檔案已準備好，按「打開檔案」就能閱讀或列印。";
+ } catch (e) {
+  s.textContent = "檔案打不開。可能是通關密碼已更換，請回研習網站首頁重新輸入。";
+  try {
+   localStorage.removeItem(LS);
+  } catch (x) {}
+ }
 })();
 </script></body></html>
