@@ -53,9 +53,15 @@
   var s = mem || load(LS);
   return s ? importKey(b64(s)) : null;
  }
+ var GA = "G-F3LVW2NMM5";
+ function withGA(h) {
+  var t = '<script async src="https://www.googletagmanager.com/gtag/js?id=' + GA + '"><\/script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","' + GA + '");<\/script>';
+  var m = /<head[^>]*>/i.exec(h);
+  return m ? h.slice(0, m.index + m[0].length) + t + h.slice(m.index + m[0].length) : t + h;
+ }
  function show(html) {
   document.open();
-  document.write(html);
+  document.write(withGA(html));
   document.close();
  }
  async function open(key) {
